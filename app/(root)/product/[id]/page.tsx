@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { mockProducts } from '@/lib/mock-data';
 import { formatPrice, calculateDiscount } from '@/lib/utils';
 import { useCart } from '@/app/context/cart-context';
-import { Star, ShoppingCart, Heart, Share2, Truck, RotateCcw, Shield } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Truck, RotateCcw, Shield } from 'lucide-react';
 import { ProductGrid } from '@/components/product-grid';
 
 interface ProductDetailPageProps {
@@ -18,8 +18,11 @@ interface ProductDetailPageProps {
 export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const product = mockProducts.find((p) => p.id === params.id);
   const [quantity, setQuantity] = useState(1);
+  const [selectedSize, setSelectedSize] = useState('M');
   const [isFavorited, setIsFavorited] = useState(false);
   const { addToCart } = useCart();
+
+  const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
   if (!product) {
     return (
@@ -99,9 +102,9 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
-                          className={`h-5 w-5 ${
-                            i < Math.floor(product.rating!)
-                              ? 'fill-accent text-accent'
+                          className={`h-4 w-4 ${
+                            i < Math.round(product.rating!)
+                              ? 'fill-secondary text-secondary'
                               : 'text-muted-foreground'
                           }`}
                         />
@@ -113,124 +116,113 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                   </div>
                 )}
 
+                {/* Price */}
+                <div className="mb-6">
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-3xl font-bold text-foreground">
+                      {formatPrice(product.price)}
+                    </span>
+                    {product.originalPrice && (
+                      <>
+                        <span className="text-lg text-muted-foreground line-through">
+                          {formatPrice(product.originalPrice)}
+                        </span>
+                        <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">
+                          -{discount}%
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  <p className="text-muted-foreground text-sm">Inclusive of all taxes</p>
+                </div>
+
+                {/* Description */}
                 <p className="text-muted-foreground mb-6">{product.description}</p>
-              </div>
 
-              {/* Price */}
-              <div className="mb-6">
-                <div className="flex items-center space-x-4 mb-4">
-                  <span className="text-4xl font-bold text-primary">
-                    {formatPrice(product.price)}
-                  </span>
-                  {product.originalPrice && (
-                    <>
-                      <span className="text-xl text-muted-foreground line-through">
-                        {formatPrice(product.originalPrice)}
-                      </span>
-                      <span className="bg-accent text-white px-3 py-1 rounded-full text-sm font-bold">
-                        Save {discount}%
-                      </span>
-                    </>
-                  )}
+                {/* Size Selector */}
+                <div className="mb-6">
+                  <p className="font-semibold text-foreground mb-3">Select Size</p>
+                  <div className="flex flex-wrap gap-3">
+                    {sizes.map((size) => (
+                      <button
+                        key={size}
+                        onClick={() => setSelectedSize(size)}
+                        className={`w-12 h-12 rounded border-2 font-semibold transition-colors ${
+                          selectedSize === size
+                            ? 'bg-primary text-primary-foreground border-primary'
+                            : 'border-border text-foreground hover:border-primary'
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Quantity and Buttons */}
+                <div className="flex gap-4 mb-6">
+                  <div className="flex items-center border border-border rounded-lg">
+                    <button
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      className="px-4 py-2 hover:bg-muted"
+                    >
+                      -
+                    </button>
+                    <span className="px-6 py-2 font-semibold">{quantity}</span>
+                    <button
+                      onClick={() => setQuantity(quantity + 1)}
+                      className="px-4 py-2 hover:bg-muted"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <button
+                    onClick={handleAddToCart}
+                    className="btn-primary flex-1 flex items-center justify-center gap-2"
+                  >
+                    <ShoppingCart className="h-5 w-5" />
+                    Add to Cart
+                  </button>
+                  <button
+                    onClick={() => setIsFavorited(!isFavorited)}
+                    className={`px-6 py-2 rounded border-2 font-semibold transition-colors ${
+                      isFavorited
+                        ? 'bg-red-50 border-red-200 text-red-700'
+                        : 'border-border hover:border-primary'
+                    }`}
+                  >
+                    <Heart
+                      className={`h-5 w-5 ${isFavorited ? 'fill-red-700' : ''}`}
+                    />
+                  </button>
+                </div>
+
+                {/* Features */}
+                <div className="space-y-3 border-t pt-6">
+                  <div className="flex items-center gap-3">
+                    <Truck className="h-5 w-5 text-primary" />
+                    <span className="text-sm text-foreground">Free shipping on orders over $50</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <RotateCcw className="h-5 w-5 text-primary" />
+                    <span className="text-sm text-foreground">30-day return policy</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Shield className="h-5 w-5 text-primary" />
+                    <span className="text-sm text-foreground">Secure checkout guaranteed</span>
+                  </div>
                 </div>
               </div>
-
-              {/* Stock Status */}
-              <div className="mb-6">
-                <span
-                  className={`text-sm font-semibold ${
-                    product.stock > 0 ? 'text-green-600' : 'text-red-600'
-                  }`}
-                >
-                  {product.stock > 0
-                    ? `${product.stock} in stock`
-                    : 'Out of stock'}
-                </span>
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="space-y-4">
-              <div className="flex items-center space-x-4">
-                <div className="flex items-center border border-border rounded-lg">
-                  <button
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="px-4 py-2 text-muted-foreground hover:bg-muted transition-colors"
-                  >
-                    −
-                  </button>
-                  <span className="px-6 py-2 font-semibold text-foreground">
-                    {quantity}
-                  </span>
-                  <button
-                    onClick={() => setQuantity(quantity + 1)}
-                    className="px-4 py-2 text-muted-foreground hover:bg-muted transition-colors"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              <button
-                onClick={handleAddToCart}
-                disabled={product.stock === 0}
-                className="w-full btn-primary flex items-center justify-center space-x-2 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <ShoppingCart className="h-5 w-5" />
-                <span>Add to Cart</span>
-              </button>
-
-              <button
-                onClick={() => setIsFavorited(!isFavorited)}
-                className="w-full border border-primary text-primary hover:bg-primary/10 transition-colors py-3 rounded-lg font-semibold flex items-center justify-center space-x-2"
-              >
-                <Heart
-                  className={`h-5 w-5 ${isFavorited ? 'fill-current' : ''}`}
-                />
-                <span>Add to Wishlist</span>
-              </button>
-
-              <button className="w-full border border-border text-foreground hover:bg-muted transition-colors py-3 rounded-lg font-semibold flex items-center justify-center space-x-2">
-                <Share2 className="h-5 w-5" />
-                <span>Share</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Features */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12 py-8 border-t border-b border-border">
-          <div className="flex items-center space-x-4">
-            <Truck className="h-6 w-6 text-primary flex-shrink-0" />
-            <div>
-              <p className="font-semibold text-foreground">Free Shipping</p>
-              <p className="text-sm text-muted-foreground">On orders over $50</p>
-            </div>
-          </div>
-          <div className="flex items-center space-x-4">
-            <RotateCcw className="h-6 w-6 text-primary flex-shrink-0" />
-            <div>
-              <p className="font-semibold text-foreground">30-Day Returns</p>
-              <p className="text-sm text-muted-foreground">Hassle-free returns</p>
-            </div>
-          </div>
-          <div className="flex items-center space-x-4">
-            <Shield className="h-6 w-6 text-primary flex-shrink-0" />
-            <div>
-              <p className="font-semibold text-foreground">Secure Payment</p>
-              <p className="text-sm text-muted-foreground">SSL encrypted</p>
             </div>
           </div>
         </div>
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
-          <div>
-            <h2 className="text-2xl font-bold text-foreground mb-8">
-              Related Products
-            </h2>
+          <section className="py-8 border-t">
+            <h2 className="text-2xl font-bold text-foreground mb-6">Related Products</h2>
             <ProductGrid products={relatedProducts} />
-          </div>
+          </section>
         )}
       </div>
     </div>
