@@ -1,4 +1,4 @@
-import { Truck, RefreshCw, Headset, Lock } from 'lucide-react';
+import { Truck, RefreshCw, Headphones, Lock } from 'lucide-react';
 
 const features = [
   {
@@ -17,7 +17,7 @@ const features = [
     id: 3,
     title: '24/7 Support',
     description: 'Dedicated customer service team',
-    icon: Headset,
+    icon: Headphones,
   },
   {
     id: 4,

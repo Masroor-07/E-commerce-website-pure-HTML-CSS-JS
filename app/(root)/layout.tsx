@@ -1,3 +1,5 @@
+'use client';
+
 import { CartProvider } from '@/app/context/cart-context';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
